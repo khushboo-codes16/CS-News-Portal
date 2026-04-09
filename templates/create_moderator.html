@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Add Moderator — CS News Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <h1 style="font-size:2rem;font-weight:800;margin:0">
+      <i class="bi bi-person-plus me-2" style="color:#90caf9"></i>Add New Moderator
+    </h1>
+    <p style="color:rgba(255,255,255,.6);margin:4px 0 0">Create a content moderator account</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="form-card">
+        <div class="text-center mb-4">
+          <div style="width:72px;height:72px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:2rem">👤</div>
+          <h4 style="font-weight:700;color:#1a1a2e">Moderator Account</h4>
+          <p style="color:#888;font-size:.88rem">This person can submit posts for your approval</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.create_moderator') }}">
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-person me-2 text-primary"></i>Full Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Priya Sharma" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-envelope me-2 text-primary"></i>Email Address</label>
+            <input type="email" name="email" class="form-control" placeholder="moderator@cs.edu" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-lock me-2 text-primary"></i>Temporary Password</label>
+            <div class="input-group">
+              <input type="password" name="password" class="form-control" id="modPwd"
+                     placeholder="Min 8 characters" required minlength="6">
+              <button class="btn" type="button"
+                      style="border:1.5px solid #e0e0e0;border-left:none;background:#f8f9ff"
+                      onclick="toggleModPwd()">
+                <i class="bi bi-eye" id="modEye"></i>
+              </button>
+            </div>
+            <div style="font-size:.78rem;color:#999;margin-top:5px">
+              <i class="bi bi-info-circle me-1"></i>Ask the moderator to change this after first login.
+            </div>
+          </div>
+
+          <div style="background:#e8f5e9;border-radius:10px;padding:14px 18px;margin-bottom:24px">
+            <i class="bi bi-shield-check text-success me-2"></i>
+            <span style="font-size:.88rem;color:#2e7d32;font-weight:500">
+              This account will have moderator-level access only. All posts require your approval before publishing.
+            </span>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-person-check me-2"></i>Create Moderator Account
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <a href="{{ url_for('admin.dashboard') }}"
+             style="color:#888;font-size:.85rem;text-decoration:none">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleModPwd() {
+  const i = document.getElementById('modPwd');
+  const e = document.getElementById('modEye');
+  if (i.type === 'password') { i.type = 'text'; e.className = 'bi bi-eye-slash'; }
+  else { i.type = 'password'; e.className = 'bi bi-eye'; }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+cat > .gitignore << 'EOF'
+.env
+venv/
+__pycache__/
+*.pyc
+*.pyo
+static/uploads/*
+!static/uploads/.gitkeep
+instance/
+.DS_Store
+*.egg-info/
+dist/
+build/
+EOF

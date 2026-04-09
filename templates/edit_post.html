@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Edit Post — CS News Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h1 style="font-size:2rem;font-weight:800;margin:0">
+          <i class="bi bi-pencil-square me-2" style="color:#90caf9"></i>Edit Post
+        </h1>
+        <p style="color:rgba(255,255,255,.6);margin:4px 0 0">
+          {% if post.status == 'rejected' %}
+            <span style="background:#ffcdd2;color:#c62828;padding:3px 12px;border-radius:20px;font-size:.8rem;font-weight:700">
+              <i class="bi bi-x-circle me-1"></i>Rejected
+            </span>
+            — Edit and resubmit for approval
+          {% elif post.status == 'pending' %}
+            <span style="background:#fff3e0;color:#ef6c00;padding:3px 12px;border-radius:20px;font-size:.8rem;font-weight:700">
+              <i class="bi bi-clock me-1"></i>Pending
+            </span>
+            — Update your submission
+          {% else %}
+            <span style="background:#e8f5e9;color:#2e7d32;padding:3px 12px;border-radius:20px;font-size:.8rem;font-weight:700">
+              <i class="bi bi-check-circle me-1"></i>Published
+            </span>
+            — Admin editing
+          {% endif %}
+        </p>
+      </div>
+      <a href="javascript:history.back()"
+         style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 22px;font-weight:600;text-decoration:none;font-size:.9rem">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      {% if post.status == 'rejected' and current_user.role == 'moderator' %}
+      <!-- REJECTION NOTICE -->
+      <div style="background:linear-gradient(135deg,#ffebee,#fce4ec);border:1.5px solid #ef9a9a;border-radius:14px;padding:20px 24px;margin-bottom:28px">
+        <div class="d-flex align-items-start gap-3">
+          <div style="font-size:1.8rem;flex-shrink:0">❌</div>
+          <div>
+            <div style="font-weight:700;color:#c62828;font-size:1rem;margin-bottom:4px">This post was rejected by the Head of Department</div>
+            <div style="color:#b71c1c;font-size:.88rem;line-height:1.6">
+              Please review your content, make the necessary corrections, and resubmit for approval. The HOD will be notified when you resubmit.
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="form-card">
+        <form method="POST"
+              enctype="multipart/form-data"
+              action="{% if current_user.role == 'admin' %}{{ url_for('admin.edit_post', post_id=post._id) }}{% else %}{{ url_for('moderator.edit_post', post_id=post._id) }}{% endif %}">
+
+          <!-- TITLE -->
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-type-h1 me-2 text-primary"></i>Post Title</label>
+            <input type="text" name="title" class="form-control"
+                   value="{{ post.title }}" required maxlength="200">
+          </div>
+
+          <!-- CATEGORY -->
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-tag me-2 text-primary"></i>Category</label>
+            <select name="category" class="form-select" required>
+              {% for cat in categories %}
+              <option value="{{ cat }}" {% if post.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- CONTENT -->
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-card-text me-2 text-primary"></i>Content</label>
+            <textarea name="content" class="form-control" rows="12" required>{{ post.content }}</textarea>
+          </div>
+
+          <!-- EXISTING IMAGES -->
+          {% set all_images = post.images if post.images else ([post.image] if post.image else []) %}
+          {% if all_images %}
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-images me-2 text-primary"></i>Current Images</label>
+            <div style="background:#f8f9ff;border-radius:12px;padding:16px">
+              <p style="font-size:.82rem;color:#888;margin-bottom:12px">
+                <i class="bi bi-info-circle me-1"></i>Check the box on an image to remove it when you save.
+              </p>
+              <div class="d-flex flex-wrap gap-3">
+                {% for img in all_images %}
+                <div style="position:relative;width:130px">
+                  <img src="{{ url_for('static', filename='uploads/' + img) }}"
+                       style="width:130px;height:100px;object-fit:cover;border-radius:10px;border:2px solid #e0e0e0"
+                       alt="Image">
+                  <!-- Remove checkbox overlay -->
+                  <label style="position:absolute;top:0;left:0;width:100%;height:100%;cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center"
+                         id="overlay-{{ loop.index }}">
+                    <input type="checkbox" name="remove_images" value="{{ img }}"
+                           style="display:none" onchange="toggleRemove(this, 'overlay-{{ loop.index }}', 'badge-{{ loop.index }}')">
+                    <span id="badge-{{ loop.index }}"
+                          style="background:rgba(0,0,0,.45);color:#fff;font-size:.72rem;padding:4px 10px;border-radius:20px;font-weight:600;pointer-events:none">
+                      <i class="bi bi-trash me-1"></i>Remove
+                    </span>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- ADD NEW IMAGES -->
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-plus-circle me-2 text-primary"></i>Add More Images
+              <span style="color:#999;font-weight:400">(optional)</span>
+            </label>
+            <div id="drop-zone"
+                 style="border:2px dashed #d0d7ff;border-radius:12px;padding:24px;text-align:center;cursor:pointer;background:#fafbff;transition:all .2s">
+              <i class="bi bi-cloud-upload" style="font-size:2rem;color:#9fa8da"></i>
+              <p style="color:#9fa8da;margin:8px 0 0;font-size:.88rem">
+                Click or drag to add new images (up to 5 total)
+              </p>
+              <input type="file" name="new_images" id="newImgInput" accept="image/*" multiple style="display:none">
+            </div>
+            <div id="new-preview-grid" class="d-flex flex-wrap gap-2 mt-2"></div>
+          </div>
+
+          <!-- RESUBMIT CHECKBOX (only for rejected posts by moderator) -->
+          {% if post.status == 'rejected' and current_user.role != 'admin' %}
+          <div style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:1.5px solid #a5d6a7;border-radius:12px;padding:18px 20px;margin-bottom:28px">
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+              <input type="checkbox" name="resubmit" value="1" id="resubmitCheck" checked
+                     style="width:20px;height:20px;accent-color:#2e7d32;cursor:pointer">
+              <div>
+                <div style="font-weight:700;color:#2e7d32;font-size:.95rem">
+                  <i class="bi bi-send me-2"></i>Resubmit for HOD Approval
+                </div>
+                <div style="color:#558b2f;font-size:.82rem;margin-top:2px">
+                  When checked, your post will be sent back to the HOD for review after saving.
+                </div>
+              </div>
+            </label>
+          </div>
+          {% endif %}
+
+          <!-- SAVE BUTTON -->
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn-submit" style="flex:1">
+              {% if post.status == 'rejected' and current_user.role != 'admin' %}
+                <i class="bi bi-send me-2"></i>Save & Resubmit to HOD
+              {% else %}
+                <i class="bi bi-check-circle me-2"></i>Save Changes
+              {% endif %}
+            </button>
+            <a href="javascript:history.back()"
+               style="padding:13px 24px;border-radius:25px;border:2px solid #e0e0e0;color:#666;font-weight:600;text-decoration:none;font-size:.95rem;display:flex;align-items:center;gap:6px;white-space:nowrap">
+              <i class="bi bi-x-lg"></i>Cancel
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Image remove toggle */
+function toggleRemove(checkbox, overlayId, badgeId) {
+  const overlay = document.getElementById(overlayId);
+  const badge   = document.getElementById(badgeId);
+  if (checkbox.checked) {
+    overlay.style.background = 'rgba(198,40,40,.45)';
+    overlay.style.borderRadius = '10px';
+    badge.innerHTML = '<i class="bi bi-x-lg me-1"></i>Will Remove';
+    badge.style.background = 'rgba(198,40,40,.9)';
+  } else {
+    overlay.style.background = 'transparent';
+    badge.innerHTML = '<i class="bi bi-trash me-1"></i>Remove';
+    badge.style.background = 'rgba(0,0,0,.45)';
+  }
+}
+
+/* New image upload preview */
+const zone    = document.getElementById('drop-zone');
+const input   = document.getElementById('newImgInput');
+const grid    = document.getElementById('new-preview-grid');
+let newFiles  = [];
+
+zone.addEventListener('click', () => input.click());
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.style.borderColor='#7986cb'; zone.style.background='#eef0ff'; });
+zone.addEventListener('dragleave', () => { zone.style.borderColor='#d0d7ff'; zone.style.background='#fafbff'; });
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.style.borderColor='#d0d7ff'; zone.style.background='#fafbff';
+  addFiles(Array.from(e.dataTransfer.files));
+});
+input.addEventListener('change', () => addFiles(Array.from(input.files)));
+
+function addFiles(files) {
+  files.forEach(f => {
+    if (newFiles.length >= 5) return;
+    if (!f.type.startsWith('image/')) return;
+    newFiles.push(f);
+  });
+  rebuildInput(); renderGrid();
+}
+function rebuildInput() {
+  const dt = new DataTransfer();
+  newFiles.forEach(f => dt.items.add(f));
+  input.files = dt.files;
+}
+function renderGrid() {
+  grid.innerHTML = '';
+  newFiles.forEach((file, idx) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const div = document.createElement('div');
+      div.style.cssText = 'position:relative;width:120px';
+      div.innerHTML = `
+        <img src="${e.target.result}" style="width:120px;height:90px;object-fit:cover;border-radius:10px;border:2px solid #c8e6c9">
+        <button type="button" onclick="removeNew(${idx})"
+                style="position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;font-size:.7rem;cursor:pointer">✕</button>
+        <div style="font-size:.65rem;color:#2e7d32;font-weight:600;text-align:center;margin-top:3px">New</div>
+      `;
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function removeNew(idx) {
+  newFiles.splice(idx, 1);
+  rebuildInput(); renderGrid();
+}
+</script>
+{% endblock %}

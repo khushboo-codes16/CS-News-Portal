@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Create Post — CS News Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <h1 style="font-size:2rem;font-weight:800;margin:0">
+      <i class="bi bi-plus-circle me-2" style="color:#90caf9"></i>Create New Post
+    </h1>
+    <p style="color:rgba(255,255,255,.6);margin:4px 0 0">Submit content for admin review and publication</p>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="form-card">
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('moderator.create') }}">
+
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-type-h1 me-2 text-primary"></i>Post Title</label>
+            <input type="text" name="title" class="form-control"
+                   placeholder="Enter a clear, descriptive title..." required maxlength="200">
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-tag me-2 text-primary"></i>Category</label>
+            <select name="category" class="form-select" required>
+              <option value="" disabled selected>— Select a category —</option>
+              {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label"><i class="bi bi-card-text me-2 text-primary"></i>Content</label>
+            <textarea name="content" id="content" class="form-control" rows="12"
+                      placeholder="Write detailed content here..." required></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-images me-2 text-primary"></i>Images
+              <span style="color:#999;font-weight:400">(optional — up to 5 images)</span>
+            </label>
+
+            <div id="drop-zone"
+                style="border:2px dashed #d0d7ff;border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;background:#fafbff">
+              <i class="bi bi-cloud-upload" style="font-size:2.5rem;color:#9fa8da"></i>
+              <p style="color:#9fa8da;margin:8px 0 4px;font-size:.9rem">Drag & drop or click to select images</p>
+              <p style="color:#bbb;font-size:.78rem;margin:0">PNG, JPG, JPEG, WEBP — max 5MB each — up to 5 images</p>
+              <input type="file" name="images" id="imageInput" accept="image/*" multiple style="display:none">
+            </div>
+
+            <!-- Preview Grid -->
+            <div id="preview-grid" class="row g-2 mt-2" style="display:none!important"></div>
+            <div id="preview-count" style="font-size:.8rem;color:#888;margin-top:6px;display:none"></div>
+          </div>
+
+          <div style="background:#fffde7;border:1px solid #ffe082;border-radius:10px;padding:14px 18px;margin-bottom:28px">
+            <i class="bi bi-info-circle text-warning me-2"></i>
+            <span style="font-size:.88rem;color:#795548">Your post will be reviewed by an admin before publishing. You'll see its status in your dashboard.</span>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-send me-2"></i>Submit for Review
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const zone    = document.getElementById('drop-zone');
+const input   = document.getElementById('imageInput');
+const grid    = document.getElementById('preview-grid');
+const counter = document.getElementById('preview-count');
+let selectedFiles = [];
+
+zone.addEventListener('click', () => input.click());
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.style.borderColor='#7986cb'; zone.style.background='#eef0ff'; });
+zone.addEventListener('dragleave', () => { zone.style.borderColor='#d0d7ff'; zone.style.background='#fafbff'; });
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.style.borderColor='#d0d7ff'; zone.style.background='#fafbff';
+  addFiles(Array.from(e.dataTransfer.files));
+});
+input.addEventListener('change', () => addFiles(Array.from(input.files)));
+
+function addFiles(newFiles) {
+  newFiles.forEach(f => {
+    if (selectedFiles.length >= 5) return;
+    if (!f.type.startsWith('image/')) return;
+    selectedFiles.push(f);
+  });
+  rebuildInput();
+  renderPreviews();
+}
+
+function rebuildInput() {
+  // Rebuild file input with DataTransfer to keep multi-file selection
+  const dt = new DataTransfer();
+  selectedFiles.forEach(f => dt.items.add(f));
+  input.files = dt.files;
+}
+
+function renderPreviews() {
+  if (selectedFiles.length === 0) {
+    grid.style.display = 'none';
+    counter.style.display = 'none';
+    zone.style.display = 'block';
+    return;
+  }
+  zone.style.display = selectedFiles.length >= 5 ? 'none' : 'block';
+  grid.style.display = 'flex';
+  grid.style.flexWrap = 'wrap';
+  grid.style.gap = '10px';
+  grid.style.marginTop = '12px';
+  counter.style.display = 'block';
+  counter.textContent = `${selectedFiles.length} image${selectedFiles.length > 1 ? 's' : ''} selected`;
+
+  grid.innerHTML = '';
+  selectedFiles.forEach((file, idx) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;width:120px;height:100px;flex-shrink:0';
+      wrap.innerHTML = `
+        <img src="${e.target.result}"
+             style="width:120px;height:100px;object-fit:cover;border-radius:10px;border:2px solid #e0e0e0">
+        <button type="button" onclick="removeImage(${idx})"
+                style="position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;font-size:.7rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>
+        ${idx === 0 ? '<span style="position:absolute;bottom:4px;left:4px;background:rgba(26,35,126,.8);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:8px;font-weight:600">MAIN</span>' : ''}
+      `;
+      grid.appendChild(wrap);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeImage(idx) {
+  selectedFiles.splice(idx, 1);
+  rebuildInput();
+  renderPreviews();
+}
+</script>
+{% endblock %}

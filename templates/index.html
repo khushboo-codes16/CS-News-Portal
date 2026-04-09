@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+{% block title %}CS News Portal — Home{% endblock %}
+
+{% block content %}
+
+<!-- ANIMATED CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<style>
+/* ===== CURSOR ===== */
+#cursor-dot {
+  width: 8px; height: 8px;
+  background: linear-gradient(135deg, #43e97b, #38f9d7);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform .1s;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 2px solid rgba(67, 233, 123, 0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: all .12s ease-out;
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring {
+  width: 52px; height: 52px;
+  border-color: rgba(67, 233, 123, 0.8);
+  background: rgba(67, 233, 123, 0.08);
+}
+
+/* ===== PARTICLES CANVAS ===== */
+#particles-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== HERO ===== */
+.hero-section {
+  background: linear-gradient(135deg, #0a0818 0%, #0f0c29 40%, #1a1040 70%, #0d1b2a 100%);
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 80px 0 60px;
+}
+.hero-glow-1 {
+  position: absolute;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(67,233,123,.08) 0%, transparent 65%);
+  top: -200px; left: -100px;
+  border-radius: 50%;
+  animation: floatGlow 8s ease-in-out infinite;
+}
+.hero-glow-2 {
+  position: absolute;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(79,172,254,.1) 0%, transparent 65%);
+  bottom: -100px; right: 100px;
+  border-radius: 50%;
+  animation: floatGlow 10s ease-in-out infinite reverse;
+}
+.hero-glow-3 {
+  position: absolute;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(240,147,251,.07) 0%, transparent 65%);
+  top: 50%; right: 30%;
+  border-radius: 50%;
+  animation: floatGlow 6s ease-in-out infinite 2s;
+}
+@keyframes floatGlow {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+
+/* ===== LOGO BLEND ===== */
+.logo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-outer-ring {
+  position: absolute;
+  width: 320px; height: 320px;
+  border: 1px solid rgba(67,233,123,.2);
+  border-radius: 50%;
+  animation: spinSlow 20s linear infinite;
+}
+.logo-outer-ring::before {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  background: linear-gradient(135deg,#43e97b,#38f9d7);
+  border-radius: 50%;
+  top: -5px; left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 12px #43e97b;
+}
+.logo-mid-ring {
+  position: absolute;
+  width: 270px; height: 270px;
+  border: 1px solid rgba(79,172,254,.15);
+  border-radius: 50%;
+  animation: spinSlow 15s linear infinite reverse;
+}
+.logo-mid-ring::before {
+  content: '';
+  position: absolute;
+  width: 7px; height: 7px;
+  background: linear-gradient(135deg,#4facfe,#00f2fe);
+  border-radius: 50%;
+  bottom: -3px; left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px #4facfe;
+}
+.logo-glow-bg {
+  position: absolute;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(67,233,123,.12) 0%, rgba(79,172,254,.08) 50%, transparent 75%);
+  border-radius: 50%;
+  animation: pulseLogo 4s ease-in-out infinite;
+}
+@keyframes pulseLogo {
+  0%,100% { transform: scale(1); opacity: .8; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.logo-img {
+  position: relative;
+  width: 200px; height: 200px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(67,233,123,.3)) drop-shadow(0 0 40px rgba(79,172,254,.2));
+  animation: floatLogo 5s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes floatLogo {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ===== HERO TEXT ANIMATIONS ===== */
+.hero-badge {
+  animation: fadeSlideUp .6s ease both;
+}
+.hero-title {
+  animation: fadeSlideUp .7s ease .1s both;
+}
+.hero-subtitle {
+  animation: fadeSlideUp .7s ease .2s both;
+}
+.hero-btns {
+  animation: fadeSlideUp .7s ease .3s both;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TICKER ===== */
+.ticker-wrap {
+  background: linear-gradient(90deg, #1a237e, #3949ab, #1565c0);
+  padding: 11px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.ticker-inner {
+  display: inline-block;
+  animation: ticker 35s linear infinite;
+}
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-divider {
+  display: inline-block;
+  width: 4px; height: 4px;
+  background: rgba(255,255,255,.4);
+  border-radius: 50%;
+  margin: 0 24px;
+  vertical-align: middle;
+}
+
+/* ===== CATEGORY TILES ===== */
+.cat-tile {
+  border-radius: 18px;
+  padding: 26px 18px;
+  text-align: center;
+  color: white;
+  height: 100%;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.cat-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background .3s;
+  border-radius: 18px;
+}
+.cat-tile:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 20px 48px rgba(0,0,0,.25); }
+.cat-tile:hover::before { background: rgba(255,255,255,.06); }
+.cat-tile-icon {
+  font-size: 2.6rem;
+  margin-bottom: 12px;
+  display: block;
+  transition: transform .3s;
+}
+.cat-tile:hover .cat-tile-icon { transform: scale(1.15) rotate(-5deg); }
+.cat-tile-label {
+  font-weight: 700;
+  font-size: .88rem;
+  line-height: 1.4;
+  color: rgba(255,255,255,.95);
+}
+
+/* ===== NEWS CARDS ENHANCED ===== */
+.news-card {
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .3s !important;
+}
+.news-card:hover { transform: translateY(-8px) !important; }
+
+/* ===== SECTION REVEAL ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== SCROLL TOP BUTTON ===== */
+#scrollTop {
+  position: fixed;
+  bottom: 28px; right: 28px;
+  width: 46px; height: 46px;
+  background: linear-gradient(135deg,#43e97b,#38f9d7);
+  color: #1a1a2e;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(67,233,123,.4);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s, transform .3s;
+  z-index: 1000;
+}
+#scrollTop.show { opacity: 1; pointer-events: all; }
+#scrollTop:hover { transform: translateY(-3px); }
+</style>
+
+<!-- SCROLL TO TOP BTN -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="bi bi-chevron-up"></i>
+</button>
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-glow-1"></div>
+  <div class="hero-glow-2"></div>
+  <div class="hero-glow-3"></div>
+
+  <div class="container position-relative" style="z-index:1">
+    <div class="row align-items-center g-5">
+
+      <!-- LEFT TEXT -->
+      <div class="col-lg-7">
+        <span class="hero-badge">
+          <i class="bi bi-broadcast-pin me-1"></i>Dev Sanskriti Vishwavidyalaya
+        </span>
+        <h1 class="hero-title" style="margin-top:12px">
+          Department of<br>
+          <span style="background:linear-gradient(135deg,#43e97b,#38f9d7);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Computer Science</span>
+        </h1>
+        <p class="hero-subtitle">Your official portal for workshops, alumni sessions, industry talks, conferences, competitions and all departmental activities.</p>
+
+        <!-- INLINE STATS ROW -->
+        <!-- <div class="d-flex gap-4 mt-4 mb-4 flex-wrap">
+          <div style="text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#43e97b,#38f9d7);-webkit-background-clip:text;-webkit-text-fill-color:transparent" class="counter" data-target="7">0</div>
+            <div style="color:rgba(255,255,255,.6);font-size:.78rem;font-weight:500">Categories</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.12);margin:4px 0"></div>
+          <div style="text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#f093fb,#f5576c);-webkit-background-clip:text;-webkit-text-fill-color:transparent">24/7</div>
+            <div style="color:rgba(255,255,255,.6);font-size:.78rem;font-weight:500">Live Feed</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.12);margin:4px 0"></div>
+          <div style="text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#4facfe,#00f2fe);-webkit-background-clip:text;-webkit-text-fill-color:transparent">100%</div>
+            <div style="color:rgba(255,255,255,.6);font-size:.78rem;font-weight:500">Verified</div>
+          </div>
+        </div> -->
+
+        <div class="hero-btns d-flex gap-3 flex-wrap">
+          <a href="#news-feed" class="btn"
+             style="background:linear-gradient(135deg,#43e97b,#38f9d7);color:#1a1a2e;border-radius:25px;padding:13px 30px;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(67,233,123,.35)">
+            <i class="bi bi-newspaper me-2"></i>Browse News
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn"
+             style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:25px;padding:13px 30px;font-weight:600;text-decoration:none;backdrop-filter:blur(8px)">
+            <i class="bi bi-pencil-square me-2"></i>Submit News
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT — DSVV LOGO with animated rings -->
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="logo-wrap" style="width:340px;height:340px">
+          <div class="logo-outer-ring"></div>
+          <div class="logo-mid-ring"></div>
+          <div class="logo-glow-bg"></div>
+          <!-- Dot decorations -->
+          <div style="position:absolute;width:6px;height:6px;background:#f093fb;border-radius:50%;top:30px;left:60px;box-shadow:0 0 10px #f093fb;animation:floatGlow 4s ease-in-out infinite"></div>
+          <div style="position:absolute;width:4px;height:4px;background:#4facfe;border-radius:50%;bottom:50px;left:40px;box-shadow:0 0 8px #4facfe;animation:floatGlow 5s ease-in-out infinite 1s"></div>
+          <div style="position:absolute;width:5px;height:5px;background:#43e97b;border-radius:50%;top:60px;right:50px;box-shadow:0 0 10px #43e97b;animation:floatGlow 6s ease-in-out infinite .5s"></div>
+          <img src="{{ url_for('static', filename='images/dsvv_logo.png') }}"
+               class="logo-img" alt="DSVV Logo">
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    {% set ticker_items = [
+      ('🏛️','Departmental Activities'),('🎓','Alumni Sessions'),
+      ('💼','Industry Expert Talks'),('📝','Workshops & Seminars'),
+      ('🤝','Collaborative Events'),('🏆','Competitions'),('🎤','Conferences')
+    ] %}
+    {% for emoji, label in ticker_items %}
+    <span style="color:rgba(255,255,255,.9);font-size:.85rem;font-weight:600">
+      <span style="margin-right:6px">{{ emoji }}</span>{{ label }}
+    </span>
+    <span class="ticker-divider"></span>
+    {% endfor %}
+    {% for emoji, label in ticker_items %}
+    <span style="color:rgba(255,255,255,.9);font-size:.85rem;font-weight:600">
+      <span style="margin-right:6px">{{ emoji }}</span>{{ label }}
+    </span>
+    <span class="ticker-divider"></span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- CATEGORY SHOWCASE -->
+{% if not current_category %}
+<div class="container mt-5 reveal">
+  <div class="text-center mb-4">
+    <div style="display:inline-block;background:linear-gradient(135deg,#667eea20,#764ba220);border:1px solid rgba(102,126,234,.2);border-radius:25px;padding:6px 20px;font-size:.82rem;font-weight:700;color:#667eea;margin-bottom:12px;letter-spacing:.5px">
+      BROWSE BY TOPIC
+    </div>
+    <h2 class="section-title d-inline-block">Explore Categories</h2>
+  </div>
+
+  {% set cat_data = [
+    ('Departmental Activities', 'linear-gradient(135deg,#667eea,#764ba2)', '🏛️'),
+    ('Alumni Sessions',         'linear-gradient(135deg,#4facfe,#00f2fe)', '🎓'),
+    ('Industry Expert Talks',   'linear-gradient(135deg,#f093fb,#f5576c)', '💼'),
+    ('Workshops / Seminars',    'linear-gradient(135deg,#43e97b,#38f9d7)', '📝'),
+    ('Collaborative Events',    'linear-gradient(135deg,#fa709a,#fee140)', '🤝'),
+    ('Competitions',            'linear-gradient(135deg,#a18cd1,#fbc2eb)', '🏆'),
+    ('Conferences',             'linear-gradient(135deg,#fccb90,#d57eeb)',  '🎤')
+  ] %}
+
+  <div class="row g-3 mb-5">
+    {% for cat, grad, emoji in cat_data %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a href="{{ url_for('public.index', category=cat) }}" class="text-decoration-none">
+        <div class="cat-tile" style="background:{{ grad }}">
+          <span class="cat-tile-icon">{{ emoji }}</span>
+          <div class="cat-tile-label">{{ cat }}</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a href="{{ url_for('public.index') }}" class="text-decoration-none">
+        <div class="cat-tile" style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:1.5px solid rgba(255,255,255,.12)">
+          <span class="cat-tile-icon">📰</span>
+          <div class="cat-tile-label" style="color:rgba(255,255,255,.75)">All Posts</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- NEWS FEED -->
+<div class="container pb-5" id="news-feed">
+
+  {% if current_category %}
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3 reveal">
+    <div>
+      <h2 class="section-title mb-1">{{ current_category }}</h2>
+      <a href="{{ url_for('public.index') }}"
+         style="font-size:.85rem;color:#3949ab;font-weight:600;text-decoration:none">
+        <i class="bi bi-x-circle me-1"></i>Clear filter — show all
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <h2 class="section-title reveal">Latest News</h2>
+  {% endif %}
+
+  {% if posts %}
+  {% set cat_class = {
+    'Departmental Activities':'cat-departmental','Alumni Sessions':'cat-alumni',
+    'Industry Expert Talks':'cat-industry','Workshops / Seminars':'cat-workshops',
+    'Collaborative Events':'cat-collaborative','Competitions':'cat-competitions',
+    'Conferences':'cat-conferences'} %}
+  {% set cat_placeholder_bg = {
+    'Departmental Activities':'linear-gradient(135deg,#667eea,#764ba2)',
+    'Alumni Sessions':'linear-gradient(135deg,#4facfe,#00f2fe)',
+    'Industry Expert Talks':'linear-gradient(135deg,#f093fb,#f5576c)',
+    'Workshops / Seminars':'linear-gradient(135deg,#43e97b,#38f9d7)',
+    'Collaborative Events':'linear-gradient(135deg,#fa709a,#fee140)',
+    'Competitions':'linear-gradient(135deg,#a18cd1,#fbc2eb)',
+    'Conferences':'linear-gradient(135deg,#fccb90,#d57eeb)'} %}
+  {% set cat_emoji = {
+    'Departmental Activities':'🏛️','Alumni Sessions':'🎓',
+    'Industry Expert Talks':'💼','Workshops / Seminars':'🛠️',
+    'Collaborative Events':'🤝','Competitions':'🏆','Conferences':'🎤'} %}
+
+  <div class="row g-4">
+    {% for post in posts %}
+    <div class="col-md-6 col-xl-4 reveal">
+      <div class="news-card">
+        {% if post.images and post.images|length > 0 %}
+        <img src="{{ url_for('static', filename='uploads/' + post.images[0]) }}"
+             class="news-card-img" alt="{{ post.title }}">
+        {% elif post.image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.image) }}"
+             class="news-card-img" alt="{{ post.title }}">
+        {% else %}
+        <div class="news-card-img-placeholder"
+             style="background:{{ cat_placeholder_bg.get(post.category,'linear-gradient(135deg,#667eea,#764ba2)') }}">
+          {{ cat_emoji.get(post.category,'📰') }}
+        </div>
+        {% endif %}
+        <div class="news-card-body">
+          <span class="news-card-category {{ cat_class.get(post.category,'cat-default') }}">
+            {{ post.category }}
+          </span>
+          <div class="news-card-title">{{ post.title }}</div>
+          <div class="news-card-excerpt">{{ post.content | striptags | truncate(130) }}</div>
+        </div>
+        <div class="news-card-footer">
+          <span><i class="bi bi-person-circle me-1"></i>{{ post.author_name }}</span>
+          <a href="{{ url_for('public.view_post', post_id=post._id) }}" class="read-more-btn">
+            Read More <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+  <nav class="mt-5 d-flex justify-content-center">
+    <ul class="pagination">
+      <li class="page-item {% if page == 1 %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('public.index', page=page-1, category=current_category) }}">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      {% for p in range(1, total_pages + 1) %}
+      <li class="page-item {% if p == page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('public.index', page=p, category=current_category) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+      <li class="page-item {% if page == total_pages %}disabled{% endif %}">
+        <a class="page-link" href="{{ url_for('public.index', page=page+1, category=current_category) }}">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5 reveal">
+    <div style="font-size:5rem;opacity:.2">📭</div>
+    <h4 class="mt-3 text-muted">No posts yet in this category</h4>
+    <p class="text-muted">Check back soon or browse another category.</p>
+    <a href="{{ url_for('public.index') }}" class="btn mt-2"
+       style="background:var(--gradient-main);color:#fff;border-radius:25px;padding:10px 28px;font-weight:700">
+      View All News
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ===== CUSTOM CURSOR ===== */
+const dot  = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left  = mx + 'px';
+  dot.style.top   = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.15;
+  ry += (my - ry) * 0.15;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a,button,.cat-tile,.news-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    dot.style.transform  = 'translate(-50%,-50%) scale(2.5)';
+    ring.style.width  = '56px';
+    ring.style.height = '56px';
+    ring.style.borderColor = 'rgba(67,233,123,.8)';
+    ring.style.background  = 'rgba(67,233,123,.06)';
+  });
+  el.addEventListener('mouseleave', () => {
+    dot.style.transform  = 'translate(-50%,-50%) scale(1)';
+    ring.style.width  = '36px';
+    ring.style.height = '36px';
+    ring.style.borderColor = 'rgba(67,233,123,.5)';
+    ring.style.background  = 'transparent';
+  });
+});
+
+/* ===== PARTICLES ===== */
+const canvas = document.getElementById('particles-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width  = canvas.offsetWidth;
+  H = canvas.height = canvas.offsetHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function Particle() {
+  this.x  = Math.random() * W;
+  this.y  = Math.random() * H;
+  this.r  = Math.random() * 1.5 + 0.3;
+  this.vx = (Math.random() - .5) * 0.4;
+  this.vy = (Math.random() - .5) * 0.4;
+  this.a  = Math.random() * .5 + .1;
+  this.colors = ['rgba(67,233,123,', 'rgba(79,172,254,', 'rgba(240,147,251,'];
+  this.color  = this.colors[Math.floor(Math.random() * this.colors.length)];
+}
+
+for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + p.a + ')';
+    ctx.fill();
+  });
+  // Draw connecting lines
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 100) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(79,172,254,${(1 - dist/100) * 0.12})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ===== SCROLL REVEAL ===== */
+const revealEls = document.querySelectorAll('.reveal');
+const observer  = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ===== SCROLL TOP BUTTON ===== */
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('show', window.scrollY > 400);
+});
+
+/* ===== NUMBER COUNTER ===== */
+document.querySelectorAll('.counter').forEach(el => {
+  const target = +el.dataset.target;
+  let count = 0;
+  const step = Math.ceil(target / 30);
+  const timer = setInterval(() => {
+    count = Math.min(count + step, target);
+    el.textContent = count;
+    if (count >= target) clearInterval(timer);
+  }, 60);
+});
+</script>
+{% endblock %}

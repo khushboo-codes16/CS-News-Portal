@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Preview: {{ post.title }} — Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <span style="background:rgba(255,255,255,.15);color:#fff;border-radius:20px;padding:4px 14px;font-size:.8rem;font-weight:600;border:1px solid rgba(255,255,255,.25)">
+          <i class="bi bi-eye me-1"></i>Admin Preview —
+          {% if post.status == 'pending' %}
+            <span style="color:#ffe082">Pending Approval</span>
+          {% elif post.status == 'approved' %}
+            <span style="color:#a5d6a7">Published</span>
+          {% else %}
+            <span style="color:#ef9a9a">Rejected</span>
+          {% endif %}
+        </span>
+        <h1 style="font-size:1.8rem;font-weight:800;margin:10px 0 0;color:white">{{ post.title }}</h1>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('admin.dashboard') }}"
+           style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 20px;font-weight:600;text-decoration:none;font-size:.88rem">
+          <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        {% if post.status == 'pending' %}
+        <a href="{{ url_for('admin.approve_post', post_id=post._id) }}"
+           style="background:linear-gradient(135deg,#43e97b,#38f9d7);color:#1a1a2e;border-radius:20px;padding:8px 20px;font-weight:700;text-decoration:none;font-size:.88rem"
+           onclick="return confirm('Approve and publish this post?')">
+          <i class="bi bi-check-lg me-1"></i>Approve & Publish
+        </a>
+        <a href="{{ url_for('admin.reject_post', post_id=post._id) }}"
+           style="background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border-radius:20px;padding:8px 20px;font-weight:700;text-decoration:none;font-size:.88rem"
+           onclick="return confirm('Reject this post?')">
+          <i class="bi bi-x-lg me-1"></i>Reject
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- POST META -->
+      <div class="bg-white rounded-4 p-4 mb-4 d-flex flex-wrap gap-4" style="box-shadow:var(--shadow-sm)">
+        {% set cat_class = {
+          'Departmental Activities':'cat-departmental','Alumni Sessions':'cat-alumni',
+          'Industry Expert Talks':'cat-industry','Workshops / Seminars':'cat-workshops',
+          'Collaborative Events':'cat-collaborative','Competitions':'cat-competitions',
+          'Conferences':'cat-conferences'} %}
+        <div>
+          <div style="font-size:.75rem;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Category</div>
+          <span class="news-card-category {{ cat_class.get(post.category,'cat-default') }}" style="margin-top:4px;display:inline-block">
+            {{ post.category }}
+          </span>
+        </div>
+        <div>
+          <div style="font-size:.75rem;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Author</div>
+          <div style="font-weight:600;color:#1a1a2e;margin-top:4px"><i class="bi bi-person-circle me-1 text-primary"></i>{{ post.author_name }}</div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Submitted</div>
+          <div style="font-weight:600;color:#1a1a2e;margin-top:4px">{{ post.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+        </div>
+      </div>
+
+      <!-- IMAGES -->
+      {% if post.images %}
+        {% if post.images | length == 1 %}
+        <img src="{{ url_for('static', filename='uploads/' + post.images[0]) }}"
+             style="width:100%;border-radius:16px;margin-bottom:28px;max-height:420px;object-fit:cover;box-shadow:var(--shadow-md)"
+             alt="Post image">
+        {% else %}
+        <div class="row g-2 mb-4">
+          {% for img in post.images %}
+          <div class="{{ 'col-12' if loop.first and post.images|length > 1 else 'col-6' }} {{ 'col-12' if loop.index == 1 and post.images|length >= 2 else '' }}">
+            <img src="{{ url_for('static', filename='uploads/' + img) }}"
+                 style="width:100%;border-radius:12px;object-fit:cover;height:{{ '320px' if loop.first else '180px' }};box-shadow:var(--shadow-sm)"
+                 alt="Image {{ loop.index }}">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% elif post.image %}
+      <img src="{{ url_for('static', filename='uploads/' + post.image) }}"
+           style="width:100%;border-radius:16px;margin-bottom:28px;max-height:420px;object-fit:cover;box-shadow:var(--shadow-md)"
+           alt="Post image">
+      {% endif %}
+
+      <!-- CONTENT -->
+      <div class="bg-white rounded-4 p-4 p-lg-5" style="box-shadow:var(--shadow-sm)">
+        <h2 style="font-size:1.7rem;font-weight:800;color:#1a1a2e;margin-bottom:20px">{{ post.title }}</h2>
+        <div class="post-detail-body" style="white-space:pre-wrap">{{ post.content }}</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

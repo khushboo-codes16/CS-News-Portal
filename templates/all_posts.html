@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}All Posts — CS News Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h1 style="font-size:2rem;font-weight:800;margin:0">
+          <i class="bi bi-files me-2" style="color:#90caf9"></i>All Posts
+        </h1>
+        <p style="color:rgba(255,255,255,.6);margin:4px 0 0">{{ posts|length }} total posts in the system</p>
+      </div>
+      <a href="{{ url_for('admin.dashboard') }}"
+         style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 22px;font-weight:600;text-decoration:none;font-size:.9rem">
+        <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container pb-5">
+
+  <!-- FILTER BAR -->
+  <div class="d-flex gap-2 flex-wrap mb-4">
+    <button onclick="filterTable('all')" class="cat-pill active" id="btn-all">All</button>
+    <button onclick="filterTable('approved')" class="cat-pill" id="btn-approved">✅ Approved</button>
+    <button onclick="filterTable('pending')"  class="cat-pill" id="btn-pending">🕐 Pending</button>
+    <button onclick="filterTable('rejected')" class="cat-pill" id="btn-rejected">❌ Rejected</button>
+  </div>
+
+  {% if posts %}
+  <div class="pro-table bg-white rounded-4 overflow-hidden">
+    <table class="table mb-0" id="postsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Author</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for post in posts %}
+        <tr data-status="{{ post.status }}">
+          <td style="color:#bbb;font-size:.82rem">{{ loop.index }}</td>
+          <td style="font-weight:600;font-size:.9rem;color:#1a1a2e;max-width:260px">
+            {{ post.title | truncate(60) }}
+          </td>
+          <td style="font-size:.82rem;color:#555">{{ post.category }}</td>
+          <td style="font-size:.85rem">{{ post.author_name }}</td>
+          <td>
+            {% if post.status == 'approved' %}
+              <span class="badge-approved"><i class="bi bi-check-circle me-1"></i>Published</span>
+            {% elif post.status == 'pending' %}
+              <span class="badge-pending"><i class="bi bi-clock me-1"></i>Pending</span>
+            {% else %}
+              <span class="badge-rejected"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+            {% endif %}
+          </td>
+          <td style="font-size:.82rem;color:#888">{{ post.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex gap-2 flex-wrap">
+              {% if post.status == 'approved' %}
+              <a href="{{ url_for('public.view_post', post_id=post._id) }}"
+                 class="btn btn-sm" target="_blank"
+                 style="background:#e3f2fd;color:#1565c0;border-radius:20px;font-weight:600;font-size:.75rem">
+                <i class="bi bi-eye me-1"></i>View
+              </a>
+              <a href="{{ url_for('admin.edit_post', post_id=post._id) }}"
+                class="btn btn-sm"
+                style="background:#e8eaf6;color:#3949ab;border-radius:20px;font-weight:600;font-size:.75rem">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {% endif %}
+              {% if post.status == 'pending' %}
+              <a href="{{ url_for('admin.approve_post', post_id=post._id) }}"
+                 class="btn btn-sm"
+                 style="background:#e8f5e9;color:#2e7d32;border-radius:20px;font-weight:600;font-size:.75rem"
+                 onclick="return confirm('Approve this post?')">
+                <i class="bi bi-check-lg me-1"></i>Approve
+              </a>
+              <a href="{{ url_for('admin.reject_post', post_id=post._id) }}"
+                 class="btn btn-sm"
+                 style="background:#ffebee;color:#c62828;border-radius:20px;font-weight:600;font-size:.75rem"
+                 onclick="return confirm('Reject this post?')">
+                <i class="bi bi-x-lg me-1"></i>Reject
+              </a>
+              {% endif %}
+              <a href="{{ url_for('admin.delete', post_id=post._id) }}"
+                 class="btn btn-sm"
+                 style="background:#fafafa;color:#999;border:1px solid #eee;border-radius:20px;font-weight:600;font-size:.75rem"
+                 onclick="return confirm('Permanently delete this post?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5 bg-white rounded-4" style="box-shadow:var(--shadow-sm)">
+    <div style="font-size:4rem;opacity:.2">📭</div>
+    <h5 class="mt-3 text-muted">No posts yet</h5>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function filterTable(status) {
+  document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + status).classList.add('active');
+  document.querySelectorAll('#postsTable tbody tr').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}
